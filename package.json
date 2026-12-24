@@ -1,0 +1,31 @@
+{
+  "name": "menumins-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MenuMins frontend applications",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:dashboard": "npm run dev --workspace=@menumins/dashboard",
+    "dev:customer": "npm run dev --workspace=@menumins/customer",
+    "build:dashboard": "npm run build --workspace=@menumins/dashboard",
+    "build:customer": "npm run build --workspace=@menumins/customer"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.26",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-table": "^9.3.7",
+    "axios": "^1.23.0",
+    "lucide-react": "^1.96.0",
+    "react-hook-form": "^7.94.0",
+    "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3",
+    "sonner": "^2.0.8",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  }
+}
