@@ -1,5 +1,5 @@
 import { useEffect, useState, type TransitionEvent } from 'react'
-import { Logo } from './Logo'
+import { Logo } from '@/components/Logo'
 import { MenuPreview, PhonePreview, QrPreview, SheetSyncPreview } from './FeaturePreviews'
 
 const SLIDE_DURATION_MS = 5000
@@ -79,14 +79,14 @@ export function FeatureCarousel() {
       <div aria-hidden="true" className="absolute inset-0 bg-espresso-soft" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#1e1009]/62" />
 
-      <div className="relative mx-auto flex w-full max-w-[600px] grow flex-col justify-between gap-6 px-5 py-10 text-[#fdf3e7] sm:px-8 lg:mx-0 lg:max-w-none lg:px-10 xl:px-14">
+      <div className="relative mx-auto flex w-full max-w-[600px] grow flex-col justify-between gap-6 px-5 py-10 text-[#fdf3e7] sm:px-8 lg:mx-0 lg:max-w-none lg:overflow-y-auto lg:px-10 laptop-short:gap-3 laptop-short:py-4 xl:px-14">
         <Logo className="text-[#f0d2b0] max-lg:hidden" />
 
-        <h1 className="max-w-[560px] font-serif text-[30px] leading-[1.15] sm:text-[36px] xl:text-[40px]">
+        <h1 className="max-w-[560px] font-serif text-[30px] leading-[1.15] sm:text-[36px] laptop-short:text-[28px] xl:text-[40px]">
           Your restaurant. Your business. Simplified.
         </h1>
 
-        <div aria-roledescription="carousel" className="flex flex-col gap-5">
+        <div aria-roledescription="carousel" className="flex flex-col gap-5 laptop-short:gap-3">
           <div className="overflow-hidden">
             <div
               onTransitionEnd={handleTransitionEnd}
@@ -97,12 +97,17 @@ export function FeatureCarousel() {
                 <div
                   key={index}
                   inert={index !== position}
-                  className="flex w-full shrink-0 flex-col gap-5"
+                  className="flex w-full shrink-0 flex-col gap-5 laptop-short:gap-3"
                 >
-                  <div className="flex min-h-[300px] items-center">
-                    <Preview />
+                  {/* Fixed height, so the heading below does not jump between slides. */}
+                  <div className="flex min-h-[300px] items-center laptop-short:min-h-[244px]">
+                    {/* zoom, not scale: the previews have fixed heights, and only zoom
+                        gives back the space it shrinks them by. */}
+                    <div className="w-full laptop-short:[zoom:0.82]">
+                      <Preview />
+                    </div>
                   </div>
-                  <div className="flex min-h-[92px] flex-col gap-1.5">
+                  <div className="flex min-h-[92px] flex-col gap-1.5 laptop-short:min-h-[76px]">
                     <h2 className="text-[20px] font-bold sm:text-[24px]">{title}</h2>
                     <p className="max-w-[480px] text-[15px] leading-normal text-sand sm:text-[16px]">
                       {description}
@@ -121,7 +126,7 @@ export function FeatureCarousel() {
                 aria-label={`Show feature ${index + 1}`}
                 aria-current={index === current}
                 onClick={() => goTo(index)}
-                className="flex size-11 items-center justify-center"
+                className="flex size-11 items-center justify-center laptop-short:size-9"
               >
                 <span
                   className={`h-2 rounded-full transition-[width] ${index === current ? 'w-7 bg-apricot' : 'w-2 bg-taupe'}`}

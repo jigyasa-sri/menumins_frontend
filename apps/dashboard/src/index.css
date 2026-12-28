@@ -6,6 +6,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Side-by-side layout on a screen too short for it, i.e. most laptops. Pages use
+   this to tighten their vertical rhythm instead of growing past the viewport. */
+@custom-variant laptop-short (@media (min-width: 64rem) and (height < 800px));
+
 /* MenuMins brand palette. Prefer the semantic tokens (primary, border, ...)
    defined in :root below; use these for brand accents. */
 @theme {
