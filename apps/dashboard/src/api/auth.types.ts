@@ -4,6 +4,9 @@
  * names are the database's; permissions mirrors MenuModule / MenuPage in the API.
  */
 
+/** users.user_type_id of a super admin; mirrors USER_TYPE in the API. */
+export const SUPERADMIN_USER_TYPE_ID = 1
+
 export type AuthUser = {
   user_id: number
   full_name: string

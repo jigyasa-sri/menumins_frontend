@@ -55,6 +55,18 @@ export function buildNav(modules: MenuModule[]): NavGroup[] {
 }
 
 /**
+ * Whether `pathname` is this page or a screen nested under it, e.g. the create form
+ * at /UserManagement/Roles/create. Matching is case insensitive, the same as the
+ * router's, so the menu does not depend on how page_url is capitalised.
+ */
+function matchesPage(url: string | null, pathname: string): boolean {
+  if (!url) return false
+  const page = url.toLowerCase()
+  const current = pathname.toLowerCase()
+  return current === page || current.startsWith(`${page}/`)
+}
+
+/**
  * Ids of every group holding `pathname`, at any depth. Used both to open those
  * groups and to mark them active while one of their pages is the current one.
  */
@@ -63,7 +75,7 @@ export function groupsContaining(items: NavItem[], pathname: string): Set<string
 
   const walk = (nodes: NavItem[]): boolean =>
     nodes.reduce((hit, node) => {
-      if (node.kind === 'page') return node.url === pathname || hit
+      if (node.kind === 'page') return matchesPage(node.url, pathname) || hit
       if (!walk(node.children)) return hit
       found.add(node.id)
       return true

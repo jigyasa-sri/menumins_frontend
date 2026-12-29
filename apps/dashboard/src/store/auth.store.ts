@@ -2,12 +2,13 @@ import { useMemo } from 'react'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { getCommonDetails, getPermissions, logout } from '@/api/auth'
-import type {
-  AuthUser,
-  Business,
-  CurrentScope,
-  MenuModule,
-  MenuPage,
+import {
+  SUPERADMIN_USER_TYPE_ID,
+  type AuthUser,
+  type Business,
+  type CurrentScope,
+  type MenuModule,
+  type MenuPage,
 } from '@/api/auth.types'
 import { getApiErrorMessage, setSessionExpiredHandler } from '@/lib/api'
 
@@ -151,9 +152,33 @@ setSessionExpiredHandler(() => useAuthStore.getState().clearSession('expired'))
 
 export const selectIsAuthenticated = (state: AuthState) => state.user !== null
 
+export const selectIsSuperAdmin = (state: AuthState) =>
+  state.user?.user_type_id === SUPERADMIN_USER_TYPE_ID
+
+/**
+ * The business every scoped request sends as `business_id`: the one picked in the
+ * header. 0 is "All Businesses", which a super admin works in; null means the
+ * session has not settled on one yet, so a request would be rejected.
+ */
+export const selectBusinessId = (state: AuthState) =>
+  state.current?.business_id ?? null
+
 /** The page the user has access to, or undefined when they have none. */
 export const selectPage = (pageCode: string) => (state: AuthState) =>
   state.pages[pageCode]
+
+/**
+ * Businesses a record can actually be filed under, i.e. without the pseudo
+ * "All Businesses" (0) a super admin also gets in the header.
+ */
+export function useSelectableBusinesses() {
+  const businesses = useAuthStore((state) => state.businesses)
+
+  return useMemo(
+    () => businesses.filter((business) => business.business_id > 0),
+    [businesses],
+  )
+}
 
 export type PagePermission = {
   page: MenuPage | null
@@ -175,15 +200,20 @@ export type PagePermission = {
 export function usePagePermission(pageCode: string): PagePermission {
   // Selecting the stored page keeps the snapshot stable; the object is built after
   const page = useAuthStore(selectPage(pageCode))
+  const isSuperAdmin = useAuthStore(selectIsSuperAdmin)
 
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const actions = page?.action_list.map((action) => action.code) ?? []
+    // Mirrors PermissionGuard, which lets a super admin past every page and action
+    // check: their permissions list is not what decides what they may do.
+    if (isSuperAdmin) {
+      return { page: page ?? null, canView: true, actions, can: () => true }
+    }
+    return {
       page: page ?? null,
       canView: page !== undefined,
-      actions: page?.action_list.map((action) => action.code) ?? [],
-      can: (actionCode: string) =>
-        page?.action_list.some((action) => action.code === actionCode) ?? false,
-    }),
-    [page],
-  )
+      actions,
+      can: (actionCode: string) => actions.includes(actionCode),
+    }
+  }, [page, isSuperAdmin])
 }
