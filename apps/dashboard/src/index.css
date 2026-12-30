@@ -1,24 +1,32 @@
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-  --color-coffee: #795548;
-  --color-beige: #F5F0E8;
-  --color-sand: #E6D8C5;
-  --color-espresso: #3E3028;
-  --color-olive: #A3A380;
-  --color-cafe-green: #6B8E5A;
-  --color-cafe-amber: #F4B942;
-  --color-cafe-coral: #E57373;
+/* Side-by-side layout on a screen too short for it, i.e. most laptops. Pages use
+   this to tighten their vertical rhythm instead of growing past the viewport. */
+@custom-variant laptop-short (@media (min-width: 64rem) and (height < 800px));
 
-  --font-sans: "DM Sans", sans-serif;
+/* MenuMins brand palette. Prefer the semantic tokens (primary, border, ...)
+   defined in :root below; use these for brand accents. */
+@theme {
+  --color-espresso: #2e1c13;
+  --color-espresso-soft: #3a2418;
+  --color-cocoa: #3f2619;
+  --color-coffee: #795548;
+  --color-taupe: #a98b72;
+  --color-caramel: #d4a574;
+  --color-apricot: #e8bd8d;
+  --color-sand: #ecdccb;
+  --color-cream: #fff8f0;
+  --color-success: #dfe8cf;
+  --color-success-foreground: #3c5230;
+  --color-warning: #fbe0c4;
+  --color-warning-foreground: #7a4310;
+
   --font-serif: "DM Serif Display", serif;
 }
 
@@ -29,18 +37,45 @@
 body {
   margin: 0;
   min-width: 320px;
-  font-family: "DM Sans", sans-serif;
-  background: #F5F0E8;
-  color: #3E3028;
 }
 
 button {
   cursor: pointer;
 }
 
+/* A hairline scrollbar in the app's own colours. The OS default bar is heavy
+   enough to read as a border down the side of every scrolling panel. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--input) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--input);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ring);
+}
+
+/* Where a vertical and a horizontal bar meet, e.g. a wide table */
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: "DM Sans", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -82,38 +117,38 @@ button {
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: #fdf6ee;
+  --foreground: #2b1a12;
+  --card: #fffaf4;
+  --card-foreground: #2b1a12;
+  --popover: #fffaf4;
+  --popover-foreground: #2b1a12;
+  --primary: #6b4636;
+  --primary-foreground: #fff8f0;
+  --secondary: #f6e9da;
+  --secondary-foreground: #5b3d2f;
+  --muted: #f6e9da;
+  --muted-foreground: #6b574b;
+  --accent: #f2dcc2;
+  --accent-foreground: #3f2619;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: #e3d1be;
+  --input: #d9c3ad;
+  --ring: #795548;
+  --chart-1: #795548;
+  --chart-2: #d4a574;
+  --chart-3: #3c5230;
+  --chart-4: #a98b72;
+  --chart-5: #3f2619;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #fff8f0;
+  --sidebar-foreground: #2b1a12;
+  --sidebar-primary: #6b4636;
+  --sidebar-primary-foreground: #fff8f0;
+  --sidebar-accent: #f2dcc2;
+  --sidebar-accent-foreground: #3f2619;
+  --sidebar-border: #e3d1be;
+  --sidebar-ring: #795548;
 }
 
 .dark {
