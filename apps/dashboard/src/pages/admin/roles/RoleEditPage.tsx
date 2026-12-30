@@ -91,11 +91,7 @@ export function RoleEditPage() {
         }
         onSubmit={(input) => void handleSubmit(input)}
         details={
-          <ReadOnlyField
-            label="Role code"
-            value={role.role_code}
-            hint={`Held by ${role.user_count} ${role.user_count === 1 ? 'user' : 'users'}.`}
-          />
+          <ReadOnlyField label="Role code" value={role.role_code} />
         }
         footerStart={
           can('DELETE') &&

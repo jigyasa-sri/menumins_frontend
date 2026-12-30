@@ -1,10 +1,16 @@
 import type { ReactNode } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import type { RoleInput } from '@/api/roles.types'
-import { FormLayout, FormSection } from '@/components/form/FormLayout'
-import { ReadOnlyField, SelectField, SwitchField, TextField } from '@/components/form/fields'
+import { FormGrid, FormLayout, FormSection } from '@/components/form/FormLayout'
+import {
+  ChoiceField,
+  ReadOnlyField,
+  SelectField,
+  TextField,
+} from '@/components/form/fields'
+import type { SelectItem } from '@/components/common/Select'
 import { BACK_TO_ROLES } from '@/pages/admin/roles/roles.routes'
 
 /**
@@ -23,6 +29,12 @@ const roleSchema = z.object({
 })
 
 export type RoleFormValues = z.infer<typeof roleSchema>
+
+/** is_active is a boolean on the record; the field trades in these two labels. */
+const STATUS_OPTIONS: SelectItem<'active' | 'inactive'>[] = [
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+]
 
 export type RoleBusinessOption = {
   business_id: number
@@ -59,6 +71,7 @@ export function RoleForm({
   footerStart,
 }: RoleFormProps) {
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors },
@@ -98,50 +111,58 @@ export function RoleForm({
       onSubmit={submit}
     >
       <FormSection>
-        {businessIsFixed ? (
-          <>
-            <input type="hidden" {...register('business_id')} />
-            <ReadOnlyField
+        <FormGrid>
+          {businessIsFixed ? (
+            <>
+              {/* Hidden inputs take no grid cell, so the row still reads as three */}
+              <input type="hidden" {...register('business_id')} />
+              <ReadOnlyField
+                label="Business"
+                value={selectedBusiness?.business_name ?? 'Not available'}
+                error={errors.business_id?.message}
+              />
+            </>
+          ) : (
+            <SelectField
               label="Business"
-              value={selectedBusiness?.business_name ?? 'Not available'}
-              hint="A role belongs to one business and cannot be moved."
+              required
+              placeholder="Select a business"
+              options={businesses.map((business) => ({
+                value: business.business_id,
+                label: business.business_name,
+              }))}
               error={errors.business_id?.message}
+              {...register('business_id')}
             />
-          </>
-        ) : (
-          <SelectField
-            label="Business"
+          )}
+
+          <TextField
+            label="Role name"
             required
-            placeholder="Select a business"
-            options={businesses.map((business) => ({
-              value: business.business_id,
-              label: business.business_name,
-            }))}
-            error={errors.business_id?.message}
-            {...register('business_id')}
+            autoFocus
+            maxLength={100}
+            placeholder="e.g. Head Chef"
+            autoComplete="off"
+            error={errors.role_name?.message}
+            {...register('role_name')}
           />
-        )}
 
-        <TextField
-          label="Role name"
-          required
-          autoFocus
-          maxLength={100}
-          placeholder="e.g. Head Chef"
-          autoComplete="off"
-          hint="Shown wherever users pick a role, so keep it recognisable."
-          error={errors.role_name?.message}
-          {...register('role_name')}
-        />
+          <Controller
+            control={control}
+            name="is_active"
+            render={({ field }) => (
+              <ChoiceField
+                label="Status"
+                options={STATUS_OPTIONS}
+                value={field.value ? 'active' : 'inactive'}
+                onChange={(value) => field.onChange(value === 'active')}
+                error={errors.is_active?.message}
+              />
+            )}
+          />
 
-        <SwitchField
-          label="Active"
-          hint="An inactive role stays on existing users but cannot be assigned to new ones."
-          error={errors.is_active?.message}
-          {...register('is_active')}
-        />
-
-        {details}
+          {details}
+        </FormGrid>
       </FormSection>
     </FormLayout>
   )

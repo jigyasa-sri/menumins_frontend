@@ -178,7 +178,7 @@ export function ListLayout<T>({
   const showToolbar = Boolean(searchPlaceholder) || Boolean(filters) || Boolean(onRetry)
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3.5">
       <PageHeader title={title} description={description} backTo={backTo}>
         {actions}
       </PageHeader>
@@ -251,7 +251,7 @@ export function ListLayout<T>({
                               : undefined
                           }
                           className={cn(
-                            'px-4 py-3 text-[13px] font-semibold text-muted-foreground',
+                            'px-4 py-2.5 text-[13px] font-semibold text-muted-foreground',
                             alignClass[column.align ?? 'left'],
                             column.width,
                             column.hideOnMobile && 'hidden md:table-cell',
@@ -278,7 +278,7 @@ export function ListLayout<T>({
                     {rowActions && (
                       <th
                         scope="col"
-                        className="w-[1%] px-4 py-3 text-right text-[13px] font-semibold text-muted-foreground"
+                        className="w-[1%] px-4 py-2.5 text-right text-[13px] font-semibold text-muted-foreground"
                       >
                         <span className="sr-only">Actions</span>
                       </th>
@@ -291,7 +291,7 @@ export function ListLayout<T>({
                     ? Array.from({ length: SKELETON_ROWS }, (_, index) => (
                         <tr key={index} className="border-b border-border last:border-0">
                           {Array.from({ length: columnCount }, (_, cell) => (
-                            <td key={cell} className="px-4 py-3.5">
+                            <td key={cell} className="px-4 py-2.5">
                               <span className="block h-4 w-full max-w-[160px] animate-pulse rounded bg-muted" />
                             </td>
                           ))}
@@ -306,7 +306,7 @@ export function ListLayout<T>({
                             <td
                               key={column.key}
                               className={cn(
-                                'px-4 py-3.5 align-middle',
+                                'px-4 py-2.5 align-middle',
                                 alignClass[column.align ?? 'left'],
                                 column.hideOnMobile && 'hidden md:table-cell',
                               )}
@@ -315,7 +315,7 @@ export function ListLayout<T>({
                             </td>
                           ))}
                           {rowActions && (
-                            <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                            <td className="px-4 py-2 text-right whitespace-nowrap">
                               {rowActions(row)}
                             </td>
                           )}
@@ -339,7 +339,7 @@ export function ListLayout<T>({
             )}
 
             {!isLoading && sorted.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-[13px] text-muted-foreground">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-2.5 text-[13px] text-muted-foreground">
                 <span>
                   {paginated
                     ? `Showing ${(currentPage - 1) * pageSize + 1}–${

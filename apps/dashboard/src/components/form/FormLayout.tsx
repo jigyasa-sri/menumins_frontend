@@ -1,4 +1,5 @@
 import type { FormEvent, ReactNode } from 'react'
+import { cn } from 'cn'
 import { Button, ButtonLink } from '@/components/common/Button'
 import { PageHeader, type BackLink } from '@/components/common/PageHeader'
 import {
@@ -64,7 +65,7 @@ export function FormLayout({
   onRetry,
 }: FormLayoutProps) {
   return (
-    <div className="flex max-w-[760px] flex-col gap-5">
+    <div className="flex max-w-[1080px] flex-col gap-4">
       <PageHeader title={title} description={description} backTo={backTo} />
 
       {loadError ? (
@@ -72,14 +73,14 @@ export function FormLayout({
           <ErrorBlock message={loadError} onRetry={onRetry} />
         </div>
       ) : (
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           {error && <ErrorBanner message={error} />}
 
           <div className="rounded-2xl border border-border bg-card">
             {isLoading ? (
               <LoadingBlock />
             ) : (
-              <div className="flex flex-col gap-6 p-6">{children}</div>
+              <div className="flex flex-col gap-6 p-5">{children}</div>
             )}
           </div>
 
@@ -137,7 +138,26 @@ export function FormSection({
   )
 }
 
-/** Two fields side by side on anything wider than a phone. */
-export function FormGrid({ children }: { children: ReactNode }) {
-  return <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+/**
+ * Fields side by side: two from tablet up, three on a desktop. Each cell lines
+ * its field up from the top, so labels across a row sit on one line.
+ */
+export function FormGrid({
+  children,
+  /** Caps the row at two columns, for fields that need the extra room. */
+  columns = 3,
+}: {
+  children: ReactNode
+  columns?: 2 | 3
+}) {
+  return (
+    <div
+      className={cn(
+        'grid items-start gap-x-5 gap-y-4 sm:grid-cols-2',
+        columns === 3 && 'lg:grid-cols-3',
+      )}
+    >
+      {children}
+    </div>
+  )
 }

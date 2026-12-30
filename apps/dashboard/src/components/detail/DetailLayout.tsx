@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { cn } from 'cn'
 import { PageHeader, type BackLink } from '@/components/common/PageHeader'
 import { ErrorBlock, LoadingBlock } from '@/components/common/QueryState'
 import { EMPTY_VALUE } from '@/lib/format'
@@ -41,7 +42,7 @@ export function DetailLayout({
   children,
 }: DetailLayoutProps) {
   return (
-    <div className="flex max-w-[860px] flex-col gap-5">
+    <div className="flex max-w-[1080px] flex-col gap-4">
       <PageHeader title={title} description={description} backTo={backTo}>
         {actions}
       </PageHeader>
@@ -52,11 +53,14 @@ export function DetailLayout({
         ) : isLoading ? (
           <LoadingBlock />
         ) : (
-          <dl className="grid gap-x-6 gap-y-5 p-6 sm:grid-cols-2">
+          <dl className="grid gap-x-5 gap-y-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <div
                 key={item.label}
-                className={item.wide ? 'flex flex-col gap-1 sm:col-span-2' : 'flex flex-col gap-1'}
+                className={cn(
+                  'flex flex-col gap-1',
+                  item.wide && 'sm:col-span-2 lg:col-span-3',
+                )}
               >
                 <dt className="text-[13px] font-semibold text-muted-foreground">
                   {item.label}

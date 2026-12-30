@@ -7,6 +7,7 @@ import { Badge } from '@/components/common/Badge'
 import { ButtonLink } from '@/components/common/Button'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { NoAccess } from '@/components/common/NoAccess'
+import { Select, type SelectItem } from '@/components/common/Select'
 import { ListLayout, type ListColumn } from '@/components/list/ListLayout'
 import { RowActions } from '@/components/list/RowActions'
 import { formatDate } from '@/lib/format'
@@ -22,6 +23,12 @@ import {
 const ALL_BUSINESSES = 0
 
 type StatusFilter = 'all' | 'active' | 'inactive'
+
+const STATUS_OPTIONS: SelectItem<StatusFilter>[] = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+]
 
 export function RoleListPage() {
   const { canView, can } = usePagePermission('ROLES')
@@ -76,7 +83,7 @@ export function RoleListPage() {
       {
         key: 'is_active',
         header: 'Status',
-        width: 'w-[150px]',
+        width: 'w-[190px]',
         sortValue: (role) => role.is_active,
         cell: (role) => (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -127,7 +134,6 @@ export function RoleListPage() {
     <>
       <ListLayout
         title="Roles"
-        description="Roles group the pages and actions a user is allowed to work with."
         actions={addButton}
         emptyAction={addButton}
         emptyTitle="No roles yet"
@@ -141,16 +147,13 @@ export function RoleListPage() {
         error={error ? getApiErrorMessage(error, 'Could not load roles.') : undefined}
         onRetry={() => void refetch()}
         filters={
-          <select
+          <Select
+            label="Filter by status"
             value={status}
-            onChange={(event) => setStatus(event.target.value as StatusFilter)}
-            aria-label="Filter by status"
-            className="h-10 rounded-xl border border-input bg-card px-3 text-[14px]"
-          >
-            <option value="all">All statuses</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
+            options={STATUS_OPTIONS}
+            onChange={setStatus}
+            className="w-[150px]"
+          />
         }
         rowActions={(role) => (
           <RowActions

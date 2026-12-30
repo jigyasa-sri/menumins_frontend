@@ -8,8 +8,9 @@ export type BackLink = {
 }
 
 /**
- * Title block every screen starts with: an optional "back" link, the title and a
- * one-line description, with the screen's actions pushed to the right.
+ * Title block every screen starts with: the "back" arrow and the title on the
+ * left, the screen's actions pushed to the right. The back link names where it
+ * goes for screen readers, so it costs no room of its own.
  */
 export function PageHeader({
   title,
@@ -24,28 +25,29 @@ export function PageHeader({
   children?: ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-3">
-      {backTo && (
-        <Link
-          to={backTo.to}
-          className="inline-flex w-fit items-center gap-1.5 text-[14px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          {backTo.label}
-        </Link>
-      )}
-
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-[26px] font-bold">{title}</h1>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        {backTo && (
+          <Link
+            to={backTo.to}
+            aria-label={backTo.label}
+            title={backTo.label}
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-input bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+          </Link>
+        )}
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h1 className="text-[24px] leading-tight font-bold">{title}</h1>
           {description && (
-            <p className="text-[15px] text-muted-foreground">{description}</p>
+            <p className="text-[14px] text-muted-foreground">{description}</p>
           )}
         </div>
-        {children && (
-          <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>
-        )}
       </div>
+
+      {children && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>
+      )}
     </div>
   )
 }
