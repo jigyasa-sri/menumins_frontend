@@ -30,6 +30,12 @@ import { BusinessEditPage } from './pages/business/profile/BusinessEditPage.tsx'
 import { BusinessPage } from './pages/business/profile/BusinessPage.tsx'
 import { BusinessShowPage } from './pages/business/profile/BusinessShowPage.tsx'
 import { BUSINESS_ROUTES } from './pages/business/profile/business.routes.ts'
+import { CategoryCreatePage } from './pages/menu/categories/CategoryCreatePage.tsx'
+import { CategoryEditPage } from './pages/menu/categories/CategoryEditPage.tsx'
+import { CategoryListPage } from './pages/menu/categories/CategoryListPage.tsx'
+import { CategoryReorderPage } from './pages/menu/categories/CategoryReorderPage.tsx'
+import { CategoryShowPage } from './pages/menu/categories/CategoryShowPage.tsx'
+import { CATEGORY_ROUTES } from './pages/menu/categories/categories.routes.ts'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -66,6 +72,14 @@ createRoot(document.getElementById('root')!).render(
               <Route path={BUSINESS_ROUTES.create} element={<BusinessCreatePage />} />
               <Route path={BUSINESS_ROUTES.show} element={<BusinessShowPage />} />
               <Route path={BUSINESS_ROUTES.edit} element={<BusinessEditPage />} />
+
+              {/* Menu categories of the branch picked in the header; the static
+                  reorder / create paths come before the :categoryId ones */}
+              <Route path={CATEGORY_ROUTES.list} element={<CategoryListPage />} />
+              <Route path={CATEGORY_ROUTES.create} element={<CategoryCreatePage />} />
+              <Route path={CATEGORY_ROUTES.reorder} element={<CategoryReorderPage />} />
+              <Route path={CATEGORY_ROUTES.show} element={<CategoryShowPage />} />
+              <Route path={CATEGORY_ROUTES.edit} element={<CategoryEditPage />} />
 
               {/* Pages from the sidebar that have no screen of their own yet */}
               <Route path="*" element={<NotBuiltPage />} />
