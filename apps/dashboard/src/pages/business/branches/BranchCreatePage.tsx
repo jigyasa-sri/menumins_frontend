@@ -2,11 +2,16 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useBranchBusinessId, useCreateBranch } from '@/api/branches.queries'
 import type { BranchInput } from '@/api/branches.types'
+import { useFilableBusinesses } from '@/api/businesses.queries'
 import { NoAccess } from '@/components/common/NoAccess'
+import { FormLayout } from '@/components/form/FormLayout'
 import { getApiErrorMessage } from '@/lib/api'
-import { usePagePermission, useSelectableBusinesses } from '@/store/auth.store'
+import { usePagePermission } from '@/store/auth.store'
 import { BranchForm } from '@/pages/business/branches/BranchForm'
-import { branchPath } from '@/pages/business/branches/branches.routes'
+import {
+  BACK_TO_BRANCHES,
+  branchPath,
+} from '@/pages/business/branches/branches.routes'
 
 /** business_id 0 = All Businesses: no single business to file the new branch under. */
 const ALL_BUSINESSES = 0
@@ -14,13 +19,14 @@ const ALL_BUSINESSES = 0
 export function BranchCreatePage() {
   const { canView, can } = usePagePermission('BRANCHES')
   const businessId = useBranchBusinessId()
-  const businesses = useSelectableBusinesses()
   const createBranch = useCreateBranch()
   const navigate = useNavigate()
 
   // Working in one business fixes it; in "All Businesses" the user picks
   const fixedBusinessId =
     businessId !== null && businessId !== ALL_BUSINESSES ? businessId : null
+  const filable = useFilableBusinesses(fixedBusinessId)
+  const businesses = filable.businesses
   const onlyBusinessId = businesses.length === 1 ? businesses[0].business_id : null
   const presetBusinessId = fixedBusinessId ?? onlyBusinessId
 
@@ -35,6 +41,28 @@ export function BranchCreatePage() {
   }
 
   if (!canView || !can('ADD')) return <NoAccess what="creating branches" />
+
+  // The form takes its preset business once, so it waits for the list
+  if (filable.isPending || filable.error) {
+    return (
+      <FormLayout
+        title="Add branch"
+        backTo={BACK_TO_BRANCHES}
+        cancelTo={BACK_TO_BRANCHES.to}
+        isLoading={filable.isPending}
+        loadError={
+          filable.error
+            ? getApiErrorMessage(filable.error, 'Could not load businesses.')
+            : undefined
+        }
+        onRetry={() => void filable.refetch()}
+        submitDisabled
+        onSubmit={(event) => event.preventDefault()}
+      >
+        {null}
+      </FormLayout>
+    )
+  }
 
   return (
     <BranchForm
