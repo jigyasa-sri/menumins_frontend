@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useDeleteRole, useRoleBusinessId, useRoles } from '@/api/roles.queries'
 import type { Role } from '@/api/roles.types'
@@ -16,6 +16,7 @@ import { usePagePermission } from '@/store/auth.store'
 import {
   ROLE_CREATE_PATH,
   roleEditPath,
+  rolePermissionsPath,
   rolePath,
 } from '@/pages/admin/roles/roles.routes'
 
@@ -42,6 +43,7 @@ export function RoleListPage() {
 
   const canEdit = can('UPDATE')
   const canDelete = can('DELETE')
+  const canPermission = can('PERMISSION')
   const showBusiness = businessId === ALL_BUSINESSES
 
   const roles = useMemo(() => {
@@ -164,6 +166,13 @@ export function RoleListPage() {
                 icon: Pencil,
                 to: roleEditPath(role.role_id),
                 hidden: !canEdit,
+              },
+              {
+                // An Owner's grid opens read-only: it has everything and cannot change
+                label: role.is_system ? 'View permissions' : 'Permissions',
+                icon: ShieldCheck,
+                to: rolePermissionsPath(role.role_id),
+                hidden: !canPermission,
               },
               {
                 label: role.is_system

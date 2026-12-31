@@ -12,6 +12,7 @@ import { NotBuiltPage } from './pages/NotBuiltPage.tsx'
 import { LoginPage } from './pages/login/LoginPage.tsx'
 import { RoleCreatePage } from './pages/admin/roles/RoleCreatePage.tsx'
 import { RoleEditPage } from './pages/admin/roles/RoleEditPage.tsx'
+import { RolePermissionsPage } from './pages/admin/roles/RolePermissionsPage.tsx'
 import { RoleListPage } from './pages/admin/roles/RoleListPage.tsx'
 import { RoleShowPage } from './pages/admin/roles/RoleShowPage.tsx'
 import { ROLE_ROUTES } from './pages/admin/roles/roles.routes.ts'
@@ -42,6 +43,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path={ROLE_ROUTES.create} element={<RoleCreatePage />} />
               <Route path={ROLE_ROUTES.show} element={<RoleShowPage />} />
               <Route path={ROLE_ROUTES.edit} element={<RoleEditPage />} />
+              <Route path={ROLE_ROUTES.permissions} element={<RolePermissionsPage />} />
 
               {/* Users: the members of the business picked in the header */}
               <Route path={USER_ROUTES.list} element={<UserListPage />} />

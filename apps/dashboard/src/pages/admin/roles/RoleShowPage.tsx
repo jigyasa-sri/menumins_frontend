@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom'
-import { Pencil } from 'lucide-react'
+import { Pencil, ShieldCheck } from 'lucide-react'
 import { useRole } from '@/api/roles.queries'
 import { Badge } from '@/components/common/Badge'
 import { ButtonLink } from '@/components/common/Button'
@@ -8,7 +8,11 @@ import { DetailLayout, type DetailItem } from '@/components/detail/DetailLayout'
 import { getApiErrorMessage } from '@/lib/api'
 import { EMPTY_VALUE, formatDateTime } from '@/lib/format'
 import { usePagePermission } from '@/store/auth.store'
-import { BACK_TO_ROLES, roleEditPath } from '@/pages/admin/roles/roles.routes'
+import {
+  BACK_TO_ROLES,
+  roleEditPath,
+  rolePermissionsPath,
+} from '@/pages/admin/roles/roles.routes'
 
 export function RoleShowPage() {
   const { roleId: roleIdParam } = useParams()
@@ -52,12 +56,21 @@ export function RoleShowPage() {
       description={role ? `Role of ${role.business_name}` : undefined}
       backTo={BACK_TO_ROLES}
       actions={
-        role &&
-        can('UPDATE') && (
-          <ButtonLink to={roleEditPath(role.role_id)} variant="secondary">
-            <Pencil className="size-4" aria-hidden="true" />
-            Edit role
-          </ButtonLink>
+        role && (
+          <>
+            {can('PERMISSION') && (
+              <ButtonLink to={rolePermissionsPath(role.role_id)} variant="secondary">
+                <ShieldCheck className="size-4" aria-hidden="true" />
+                Permissions
+              </ButtonLink>
+            )}
+            {can('UPDATE') && (
+              <ButtonLink to={roleEditPath(role.role_id)} variant="secondary">
+                <Pencil className="size-4" aria-hidden="true" />
+                Edit role
+              </ButtonLink>
+            )}
+          </>
         )
       }
       items={items}
