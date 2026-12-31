@@ -25,6 +25,11 @@ import { BranchEditPage } from './pages/business/branches/BranchEditPage.tsx'
 import { BranchListPage } from './pages/business/branches/BranchListPage.tsx'
 import { BranchShowPage } from './pages/business/branches/BranchShowPage.tsx'
 import { BRANCH_ROUTES } from './pages/business/branches/branches.routes.ts'
+import { BusinessCreatePage } from './pages/business/profile/BusinessCreatePage.tsx'
+import { BusinessEditPage } from './pages/business/profile/BusinessEditPage.tsx'
+import { BusinessPage } from './pages/business/profile/BusinessPage.tsx'
+import { BusinessShowPage } from './pages/business/profile/BusinessShowPage.tsx'
+import { BUSINESS_ROUTES } from './pages/business/profile/business.routes.ts'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -54,6 +59,13 @@ createRoot(document.getElementById('root')!).render(
               <Route path={BRANCH_ROUTES.create} element={<BranchCreatePage />} />
               <Route path={BRANCH_ROUTES.show} element={<BranchShowPage />} />
               <Route path={BRANCH_ROUTES.edit} element={<BranchEditPage />} />
+
+              {/* Business profile: the list for a super admin, the business picked
+                  in the header for anyone else */}
+              <Route path={BUSINESS_ROUTES.root} element={<BusinessPage />} />
+              <Route path={BUSINESS_ROUTES.create} element={<BusinessCreatePage />} />
+              <Route path={BUSINESS_ROUTES.show} element={<BusinessShowPage />} />
+              <Route path={BUSINESS_ROUTES.edit} element={<BusinessEditPage />} />
 
               {/* Pages from the sidebar that have no screen of their own yet */}
               <Route path="*" element={<NotBuiltPage />} />
