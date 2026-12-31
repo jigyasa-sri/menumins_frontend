@@ -21,6 +21,8 @@ import { getApiErrorMessage } from '@/lib/api'
 import { EMPTY_VALUE, formatDateTime } from '@/lib/format'
 import { usePagePermission } from '@/store/auth.store'
 import { UserForm } from '@/pages/admin/users/UserForm'
+import { useCaller } from '@/pages/admin/users/useCaller'
+import { userAccess } from '@/pages/admin/users/userAccess'
 import {
   BACK_TO_USERS,
   PICK_A_BUSINESS,
@@ -40,6 +42,7 @@ export function UserEditPage() {
   const updateUser = useUpdateUser(userId)
   const removeUser = useRemoveUser()
   const navigate = useNavigate()
+  const caller = useCaller()
 
   const [confirmingRemove, setConfirmingRemove] = useState(false)
 
@@ -94,9 +97,40 @@ export function UserEditPage() {
     )
   }
 
+  const access = userAccess({
+    ...caller,
+    member: {
+      user_id: user.user_id,
+      is_owner: user.is_owner,
+      other_business_count: user.other_business_count,
+      roles: user.roles.map((role) => ({
+        id: role.role_id,
+        code: role.role_code,
+        name: role.role_name,
+        is_active: role.is_active,
+      })),
+      branches: user.branches.map((branch) => ({
+        id: branch.branch_id,
+        name: branch.branch_name,
+        is_active: branch.is_active,
+      })),
+    },
+    roles: (roles.data ?? []).map((role) => ({
+      id: role.role_id,
+      code: role.role_code,
+      name: role.role_name,
+    })),
+    branches: (branches.data ?? []).map((branch) => ({
+      id: branch.branch_id,
+      name: branch.branch_name,
+    })),
+  })
+
   return (
     <>
       <UserForm
+        // The locks depend on who is looking; a fresh form if that changes
+        key={`${user.user_id}-${caller.callerId}`}
         mode="edit"
         businessId={businessId}
         defaultValues={{
@@ -107,14 +141,12 @@ export function UserEditPage() {
           branch_ids: user.branches.map((branch) => branch.branch_id),
           is_active: user.is_active,
         }}
-        roleOptions={(roles.data ?? []).map((role) => ({
-          value: role.role_id,
-          label: role.role_name,
-        }))}
-        branchOptions={(branches.data ?? []).map((branch) => ({
-          value: branch.branch_id,
-          label: branch.branch_name,
-        }))}
+        roleOptions={access.roleOptions}
+        branchOptions={access.branchOptions}
+        lockProfile={access.lockProfile}
+        lockRolesAndStatus={access.lockRolesAndStatus}
+        readOnly={access.readOnly}
+        notes={access.notes}
         optionsError={
           roles.error
             ? getApiErrorMessage(roles.error, 'Could not load the roles to pick from.')
@@ -134,7 +166,8 @@ export function UserEditPage() {
           />
         }
         footerStart={
-          can('DELETE') && (
+          can('DELETE') &&
+          access.canRemove && (
             <Button
               variant="ghost"
               className="text-destructive hover:bg-destructive/10"
