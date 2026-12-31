@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Bell, ChevronDown, LogOut, Search } from 'lucide-react'
 import { cn } from 'cn'
 import { useAuthStore } from '@/store/auth.store'
+import { ScopeSwitcher } from './ScopeSwitcher'
 
 /** "Jigyasa Srivastava" -> "JS", for the avatar. */
 function initialsOf(fullName: string) {
@@ -56,7 +57,9 @@ export function Header() {
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-5">
-      <div className="relative min-w-0 grow sm:max-w-[520px]">
+      <ScopeSwitcher />
+
+      <div className="relative hidden min-w-0 grow md:block md:max-w-[420px]">
         <Search
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
