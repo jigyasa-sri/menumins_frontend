@@ -18,6 +18,8 @@ import { RowActions } from '@/components/list/RowActions'
 import { EMPTY_VALUE, formatDate } from '@/lib/format'
 import { getApiErrorMessage } from '@/lib/api'
 import { usePagePermission } from '@/store/auth.store'
+import { useCaller } from '@/pages/admin/users/useCaller'
+import { canRemoveRow } from '@/pages/admin/users/userAccess'
 import {
   PICK_A_BUSINESS,
   USER_CREATE_PATH,
@@ -48,6 +50,7 @@ export function UserListPage() {
 
   const canEdit = can('UPDATE')
   const canDelete = can('DELETE')
+  const caller = useCaller()
   const needsBusiness = businessId === ALL_BUSINESSES
 
   // The roles actually held in this business, so the filter needs no second call
@@ -223,7 +226,10 @@ export function UserListPage() {
                 label: 'Remove from business',
                 icon: UserMinus,
                 variant: 'destructive',
-                hidden: !canDelete,
+                // Not themselves, and an owner only for an owner (the API refuses both)
+                hidden:
+                  !canDelete ||
+                  !canRemoveRow(user, caller.callerId, caller.mayGiveOwner),
                 onClick: () => setUserToRemove(user),
               },
             ]}

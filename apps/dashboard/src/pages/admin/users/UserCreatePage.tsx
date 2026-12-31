@@ -9,6 +9,8 @@ import { FormLayout } from '@/components/form/FormLayout'
 import { getApiErrorMessage } from '@/lib/api'
 import { usePagePermission } from '@/store/auth.store'
 import { UserForm } from '@/pages/admin/users/UserForm'
+import { useCaller } from '@/pages/admin/users/useCaller'
+import { userAccess } from '@/pages/admin/users/userAccess'
 import {
   BACK_TO_USERS,
   PICK_A_BUSINESS,
@@ -25,6 +27,21 @@ export function UserCreatePage() {
   const branches = useBranchOptions(!needsBusiness)
   const createUser = useCreateUser()
   const navigate = useNavigate()
+  const caller = useCaller()
+
+  const access = userAccess({
+    ...caller,
+    member: null,
+    roles: (roles.data ?? []).map((role) => ({
+      id: role.role_id,
+      code: role.role_code,
+      name: role.role_name,
+    })),
+    branches: (branches.data ?? []).map((branch) => ({
+      id: branch.branch_id,
+      name: branch.branch_name,
+    })),
+  })
 
   async function handleSubmit(input: UserInput) {
     try {
@@ -77,14 +94,8 @@ export function UserCreatePage() {
         branch_ids: [],
         is_active: true,
       }}
-      roleOptions={(roles.data ?? []).map((role) => ({
-        value: role.role_id,
-        label: role.role_name,
-      }))}
-      branchOptions={(branches.data ?? []).map((branch) => ({
-        value: branch.branch_id,
-        label: branch.branch_name,
-      }))}
+      roleOptions={access.roleOptions}
+      branchOptions={access.branchOptions}
       optionsError={
         roles.error
           ? getApiErrorMessage(roles.error, 'Could not load the roles to pick from.')

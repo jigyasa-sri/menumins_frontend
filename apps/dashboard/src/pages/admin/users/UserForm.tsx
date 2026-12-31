@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Lock } from 'lucide-react'
 import { z } from 'zod'
 import type { UserInput } from '@/api/users.types'
 import type { SelectItem } from '@/components/common/Select'
@@ -8,6 +9,7 @@ import { FormGrid, FormLayout, FormSection } from '@/components/form/FormLayout'
 import {
   ChoiceField,
   MultiChoiceField,
+  ReadOnlyField,
   TextField,
 } from '@/components/form/fields'
 import { BACK_TO_USERS } from '@/pages/admin/users/users.routes'
@@ -62,6 +64,14 @@ export type UserFormProps = {
   onSubmit: (input: UserInput) => void
   /** Extra footer controls, e.g. Remove on the edit screen. */
   footerStart?: ReactNode
+  /** Name, email and mobile shown read-only (the user is in other businesses). */
+  lockProfile?: boolean
+  /** Roles and status shown read-only (the caller is editing themselves). */
+  lockRolesAndStatus?: boolean
+  /** Nothing can be saved (e.g. a non-owner looking at an owner). */
+  readOnly?: boolean
+  /** Why parts of the form are locked. */
+  notes?: string[]
 }
 
 /** The fields shared by the add and edit screens. */
@@ -77,6 +87,10 @@ export function UserForm({
   error,
   onSubmit,
   footerStart,
+  lockProfile = false,
+  lockRolesAndStatus = false,
+  readOnly = false,
+  notes = [],
 }: UserFormProps) {
   const {
     control,
@@ -87,6 +101,15 @@ export function UserForm({
     resolver: zodResolver(userSchema),
     defaultValues,
   })
+
+  const labelsOf = (
+    ids: number[],
+    options: { value: number; label: string }[],
+  ) =>
+    ids
+      .map((id) => options.find((option) => option.value === id)?.label)
+      .filter(Boolean)
+      .join(', ') || '—'
 
   const submit = handleSubmit((values) =>
     onSubmit({
@@ -112,89 +135,141 @@ export function UserForm({
       cancelTo={BACK_TO_USERS.to}
       submitLabel={mode === 'create' ? 'Add user' : 'Save changes'}
       isSubmitting={isSubmitting}
-      submitDisabled={Boolean(optionsError)}
+      submitDisabled={Boolean(optionsError) || readOnly}
       error={error || optionsError || ''}
       footerStart={footerStart}
       onSubmit={submit}
     >
       <FormSection>
+        {notes.length > 0 && (
+          <ul className="flex flex-col gap-1.5 rounded-[10px] border border-border bg-muted px-4 py-3 text-[13px] text-muted-foreground">
+            {notes.map((note) => (
+              <li key={note} className="flex items-start gap-2">
+                <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                {note}
+              </li>
+            ))}
+          </ul>
+        )}
         <FormGrid>
-          <TextField
-            label="Full name"
-            required
-            autoFocus
-            maxLength={150}
-            placeholder="e.g. Rahul Verma"
-            autoComplete="off"
-            error={errors.full_name?.message}
-            {...register('full_name')}
-          />
-
-          <TextField
-            label="Email"
-            required
-            type="email"
-            maxLength={255}
-            placeholder="name@example.com"
-            autoComplete="off"
-            error={errors.email?.message}
-            {...register('email')}
-          />
-
-          <TextField
-            label="Mobile"
-            inputMode="numeric"
-            maxLength={15}
-            placeholder="10 to 15 digits"
-            autoComplete="off"
-            error={errors.mobile_no?.message}
-            {...register('mobile_no')}
-          />
-
-          <Controller
-            control={control}
-            name="role_ids"
-            render={({ field }) => (
-              <MultiChoiceField
-                label="Roles"
+          {lockProfile || readOnly ? (
+            <>
+              {/* Values stay in the form, so a save sends them back unchanged */}
+              <ReadOnlyField
+                label="Full name"
+                value={defaultValues.full_name}
+              />
+              <ReadOnlyField label="Email" value={defaultValues.email || '—'} />
+              <ReadOnlyField
+                label="Mobile"
+                value={defaultValues.mobile_no || '—'}
+              />
+            </>
+          ) : (
+            <>
+              <TextField
+                label="Full name"
                 required
-                placeholder="Select roles"
-                options={roleOptions}
-                values={field.value}
-                onChange={field.onChange}
-                error={errors.role_ids?.message}
+                autoFocus
+                maxLength={150}
+                placeholder="e.g. Rahul Verma"
+                autoComplete="off"
+                error={errors.full_name?.message}
+                {...register('full_name')}
               />
-            )}
-          />
 
-          <Controller
-            control={control}
-            name="branch_ids"
-            render={({ field }) => (
-              <MultiChoiceField
-                label="Branches"
-                placeholder="All branches"
-                options={branchOptions}
-                values={field.value}
-                onChange={field.onChange}
-                error={errors.branch_ids?.message}
+              <TextField
+                label="Email"
+                required
+                type="email"
+                maxLength={255}
+                placeholder="name@example.com"
+                autoComplete="off"
+                error={errors.email?.message}
+                {...register('email')}
               />
-            )}
-          />
 
-          <Controller
-            control={control}
-            name="is_active"
-            render={({ field }) => (
-              <ChoiceField
-                label="Status"
-                options={STATUS_OPTIONS}
-                value={field.value ? 'active' : 'inactive'}
-                onChange={(value) => field.onChange(value === 'active')}
-                error={errors.is_active?.message}
+              <TextField
+                label="Mobile"
+                inputMode="numeric"
+                maxLength={15}
+                placeholder="10 to 15 digits"
+                autoComplete="off"
+                error={errors.mobile_no?.message}
+                {...register('mobile_no')}
               />
-            )}
-          />
+            </>
+          )}
+
+          {lockRolesAndStatus || readOnly ? (
+            <ReadOnlyField
+              label="Roles"
+              value={labelsOf(defaultValues.role_ids, roleOptions)}
+            />
+          ) : (
+            <Controller
+              control={control}
+              name="role_ids"
+              render={({ field }) => (
+                <MultiChoiceField
+                  label="Roles"
+                  required
+                  placeholder="Select roles"
+                  options={roleOptions}
+                  values={field.value}
+                  onChange={field.onChange}
+                  error={errors.role_ids?.message}
+                />
+              )}
+            />
+          )}
+
+          {readOnly ? (
+            <ReadOnlyField
+              label="Branches"
+              value={
+                defaultValues.branch_ids.length
+                  ? labelsOf(defaultValues.branch_ids, branchOptions)
+                  : 'All branches'
+              }
+            />
+          ) : (
+            <Controller
+              control={control}
+              name="branch_ids"
+              render={({ field }) => (
+                <MultiChoiceField
+                  label="Branches"
+                  placeholder="All branches"
+                  options={branchOptions}
+                  values={field.value}
+                  onChange={field.onChange}
+                  error={errors.branch_ids?.message}
+                />
+              )}
+            />
+          )}
+
+          {lockRolesAndStatus || readOnly ? (
+            <ReadOnlyField
+              label="Status"
+              value={defaultValues.is_active ? 'Active' : 'Inactive'}
+            />
+          ) : (
+            <Controller
+              control={control}
+              name="is_active"
+              render={({ field }) => (
+                <ChoiceField
+                  label="Status"
+                  options={STATUS_OPTIONS}
+                  value={field.value ? 'active' : 'inactive'}
+                  onChange={(value) => field.onChange(value === 'active')}
+                  error={errors.is_active?.message}
+                />
+              )}
+            />
+          )}
 
           {details}
         </FormGrid>
