@@ -2,11 +2,13 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useCreateRole, useRoleBusinessId } from '@/api/roles.queries'
 import type { RoleInput } from '@/api/roles.types'
+import { useFilableBusinesses } from '@/api/businesses.queries'
 import { NoAccess } from '@/components/common/NoAccess'
+import { FormLayout } from '@/components/form/FormLayout'
 import { getApiErrorMessage } from '@/lib/api'
-import { usePagePermission, useSelectableBusinesses } from '@/store/auth.store'
+import { usePagePermission } from '@/store/auth.store'
 import { RoleForm } from '@/pages/admin/roles/RoleForm'
-import { rolePath } from '@/pages/admin/roles/roles.routes'
+import { BACK_TO_ROLES, rolePath } from '@/pages/admin/roles/roles.routes'
 
 /** business_id 0 = All Businesses: no single business to file the new role under. */
 const ALL_BUSINESSES = 0
@@ -14,13 +16,15 @@ const ALL_BUSINESSES = 0
 export function RoleCreatePage() {
   const { canView, can } = usePagePermission('ROLES')
   const businessId = useRoleBusinessId()
-  const businesses = useSelectableBusinesses()
   const createRole = useCreateRole()
   const navigate = useNavigate()
 
   // Working in one business fixes it; in "All Businesses" the user picks
   const fixedBusinessId =
     businessId !== null && businessId !== ALL_BUSINESSES ? businessId : null
+  // A super admin's session holds only "All Businesses", so theirs come from the list
+  const filable = useFilableBusinesses(fixedBusinessId)
+  const businesses = filable.businesses
   const onlyBusinessId = businesses.length === 1 ? businesses[0].business_id : null
   const presetBusinessId = fixedBusinessId ?? onlyBusinessId
 
@@ -35,6 +39,28 @@ export function RoleCreatePage() {
   }
 
   if (!canView || !can('ADD')) return <NoAccess what="creating roles" />
+
+  // The form takes its preset business once, so it waits for the list
+  if (filable.isPending || filable.error) {
+    return (
+      <FormLayout
+        title="Add role"
+        backTo={BACK_TO_ROLES}
+        cancelTo={BACK_TO_ROLES.to}
+        isLoading={filable.isPending}
+        loadError={
+          filable.error
+            ? getApiErrorMessage(filable.error, 'Could not load businesses.')
+            : undefined
+        }
+        onRetry={() => void filable.refetch()}
+        submitDisabled
+        onSubmit={(event) => event.preventDefault()}
+      >
+        {null}
+      </FormLayout>
+    )
+  }
 
   return (
     <RoleForm

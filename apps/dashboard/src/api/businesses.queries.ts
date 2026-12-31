@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   closeBusiness,
@@ -8,7 +9,11 @@ import {
 } from '@/api/businesses'
 import type { BusinessInput, BusinessRegisterInput } from '@/api/businesses.types'
 import { branchKeys } from '@/api/branches.queries'
-import { useAuthStore } from '@/store/auth.store'
+import {
+  selectIsSuperAdmin,
+  useAuthStore,
+  useSelectableBusinesses,
+} from '@/store/auth.store'
 
 export const businessKeys = {
   all: ['businesses'] as const,
@@ -80,4 +85,37 @@ export function useCloseBusiness() {
     mutationFn: (businessId: number) => closeBusiness(businessId),
     onSuccess: after,
   })
+}
+
+/**
+ * The businesses a new record (a branch, a role ...) can be filed under, for a
+ * create form's Business field. A super admin's session lists only "All
+ * Businesses", so theirs come from the businesses list, closed ones left out (they
+ * take no new records) unless it is `keepId`, the business already picked.
+ */
+export function useFilableBusinesses(keepId: number | null = null) {
+  const isSuperAdmin = useAuthStore(selectIsSuperAdmin)
+  const sessionBusinesses = useSelectableBusinesses()
+  const all = useBusinesses(isSuperAdmin)
+
+  const businesses = useMemo(
+    () =>
+      isSuperAdmin
+        ? (all.data ?? [])
+            .filter(
+              (business) =>
+                business.status_code !== 'CLOSED' || business.business_id === keepId,
+            )
+            .map(({ business_id, business_name }) => ({ business_id, business_name }))
+        : sessionBusinesses,
+    [isSuperAdmin, all.data, sessionBusinesses, keepId],
+  )
+
+  return {
+    businesses,
+    /** Only a super admin waits on the list; anyone else has theirs already. */
+    isPending: isSuperAdmin && all.isPending,
+    error: isSuperAdmin ? all.error : null,
+    refetch: all.refetch,
+  }
 }
