@@ -38,12 +38,14 @@ export async function getCommonDetails() {
 }
 
 /**
- * Pages the user can open in the session's business, each with its allowed actions.
- * Scoped by the business in the access token, never by anything the client sends.
+ * Pages the user can open in the business picked in the header, each with its
+ * allowed actions. Left out, the API uses the session's own business. The API only
+ * counts roles the user holds in that business, so naming another gives no pages.
  */
-export async function getPermissions() {
+export async function getPermissions(businessId?: number | null) {
   const { data } = await api.post<ApiSuccessResponse<Permissions>>(
     '/api/v1/auth/permissions',
+    businessId === null || businessId === undefined ? {} : { business_id: businessId },
   )
   return data.data
 }

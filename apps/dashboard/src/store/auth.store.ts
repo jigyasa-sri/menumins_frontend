@@ -6,9 +6,11 @@ import {
   SUPERADMIN_USER_TYPE_ID,
   type AuthUser,
   type Business,
+  type CommonDetails,
   type CurrentScope,
   type MenuModule,
   type MenuPage,
+  type Permissions,
 } from '@/api/auth.types'
 import { getApiErrorMessage, setSessionExpiredHandler } from '@/lib/api'
 
@@ -31,8 +33,16 @@ type AuthState = {
   modules: MenuModule[]
   /** The same pages keyed by page_code, for permission checks. */
   pages: Record<string, MenuPage>
-  /** Loads common-details and permissions together. Call right after logging in. */
+  /** Loads common-details, settles the business / branch, then its permissions. */
   loadSession: () => Promise<void>
+  /**
+   * Moves the session to another business from the header: its permissions are
+   * loaded first, so the sidebar never shows one business's pages in another.
+   * The branch defaults to the user's first one there.
+   */
+  switchBusiness: (businessId: number) => Promise<void>
+  /** Picks a branch inside the current business; nothing else changes. */
+  switchBranch: (branchId: number | null) => void
   /** Drops everything. `expired` marks a session the API no longer accepts. */
   clearSession: (reason?: 'expired') => void
   /** Logs out server side, then clears. Never throws. */
@@ -53,25 +63,86 @@ const emptySession = {
 type SetState = (
   partial: Partial<AuthState> | ((state: AuthState) => Partial<AuthState>),
 ) => void
+type GetState = () => AuthState
 
-async function runLoad(set: SetState): Promise<void> {
+/** business_id / branch_id 0: a super admin's "All Businesses" / "All Branches". */
+const ALL_ID = 0
+
+/** The first branch the user has in a business, or null when they have none. */
+function firstBranchOf(businesses: Business[], businessId: number | null) {
+  const business = businesses.find((item) => item.business_id === businessId)
+  return business?.branches[0]?.branch_id ?? null
+}
+
+/**
+ * The business / branch to work in after a load. A reload in the same tab keeps
+ * what was picked; a fresh login takes the session's own business when it has one,
+ * else the first. A super admin's businesses are not in the session (it lists only
+ * "All Businesses"), so whatever they picked stands and a login starts at All.
+ */
+function settleScope(
+  details: CommonDetails,
+  previous: CurrentScope | null,
+): CurrentScope {
+  const isSuperAdmin = details.user.user_type_id === SUPERADMIN_USER_TYPE_ID
+  if (isSuperAdmin) {
+    return previous && previous.business_id !== null
+      ? previous
+      : { business_id: ALL_ID, branch_id: ALL_ID }
+  }
+
+  const businesses = details.businesses
+  const has = (id: number | null | undefined) =>
+    businesses.some((business) => business.business_id === id)
+  const businessId = has(previous?.business_id)
+    ? (previous?.business_id ?? null)
+    : has(details.current.business_id)
+      ? details.current.business_id
+      : (businesses[0]?.business_id ?? null)
+
+  const branches =
+    businesses.find((business) => business.business_id === businessId)?.branches ?? []
+  const hasBranch = (id: number | null | undefined) =>
+    branches.some((branch) => branch.branch_id === id)
+  const keptBranch =
+    previous?.business_id === businessId && hasBranch(previous?.branch_id)
+      ? (previous?.branch_id ?? null)
+      : null
+  const branchId =
+    keptBranch ??
+    (hasBranch(details.current.branch_id) ? details.current.branch_id : null) ??
+    firstBranchOf(businesses, businessId)
+
+  return { business_id: businessId, branch_id: branchId }
+}
+
+/** Permissions as the store keeps them: the menu tree and the pages by code. */
+function permissionState(permissions: Permissions) {
+  return {
+    modules: permissions.module_list,
+    pages: Object.fromEntries(
+      permissions.page_list.map((page) => [page.page_code, page]),
+    ),
+  }
+}
+
+async function runLoad(set: SetState, get: GetState): Promise<void> {
   set({ status: 'loading', error: '' })
   try {
-    // Independent endpoints, so they go out together rather than one after the other
-    const [details, permissions] = await Promise.all([
-      getCommonDetails(),
-      getPermissions(),
-    ])
+    const details = await getCommonDetails()
+    // The pick from before a reload only counts for the same user
+    const before = get()
+    const previous = before.user?.user_id === details.user.user_id ? before.current : null
+    const current = settleScope(details, previous)
+    // Permissions depend on the business, so they wait for it to be settled
+    const permissions = await getPermissions(current.business_id)
     set({
       status: 'ready',
       error: '',
       user: details.user,
-      current: details.current,
+      current,
       businesses: details.businesses,
-      modules: permissions.module_list,
-      pages: Object.fromEntries(
-        permissions.page_list.map((page) => [page.page_code, page]),
-      ),
+      ...permissionState(permissions),
     })
   } catch (err) {
     // A 401 has already gone through clearSession('expired'); anything else
@@ -91,17 +162,41 @@ async function runLoad(set: SetState): Promise<void> {
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       status: 'idle',
       error: '',
       ...emptySession,
 
       loadSession: () => {
-        inFlightLoad ??= runLoad(set).finally(() => {
+        inFlightLoad ??= runLoad(set, get).finally(() => {
           inFlightLoad = null
         })
         return inFlightLoad
       },
+
+      switchBusiness: async (businessId) => {
+        const { current, businesses, user } = get()
+        if (current?.business_id === businessId) return
+        const permissions = await getPermissions(businessId)
+        const isSuperAdmin = user?.user_type_id === SUPERADMIN_USER_TYPE_ID
+        set({
+          current: {
+            business_id: businessId,
+            // A super admin's branches come from the API once a business is picked
+            branch_id: isSuperAdmin
+              ? businessId === ALL_ID
+                ? ALL_ID
+                : null
+              : firstBranchOf(businesses, businessId),
+          },
+          ...permissionState(permissions),
+        })
+      },
+
+      switchBranch: (branchId) =>
+        set((state) =>
+          state.current ? { current: { ...state.current, branch_id: branchId } } : state,
+        ),
 
       clearSession: (reason) =>
         set({
@@ -162,6 +257,12 @@ export const selectIsSuperAdmin = (state: AuthState) =>
  */
 export const selectBusinessId = (state: AuthState) =>
   state.current?.business_id ?? null
+
+/**
+ * The branch every branch-level request (menu, orders ...) sends as `branch_id`.
+ * 0 is "All Branches" (super admin in All Businesses); null means none picked.
+ */
+export const selectBranchId = (state: AuthState) => state.current?.branch_id ?? null
 
 /** The page the user has access to, or undefined when they have none. */
 export const selectPage = (pageCode: string) => (state: AuthState) =>
