@@ -31,3 +31,32 @@ export function formatDateTime(value: string | Date | null | undefined) {
   const date = parse(value)
   return date ? dateTimeFormat.format(date) : EMPTY_VALUE
 }
+
+const moneyFormats = new Map<string, Intl.NumberFormat>()
+
+/**
+ * An amount in the business's currency (business_setting.currency_code), e.g. ₹159
+ * or ₹159.50; paise are shown only when there are any. An unknown code falls back
+ * to the plain number with the code, so a bad setting never breaks a screen.
+ */
+export function formatMoney(amount: number | null | undefined, currencyCode?: string | null) {
+  if (amount === null || amount === undefined || Number.isNaN(amount)) return EMPTY_VALUE
+  const code = (currencyCode || 'INR').toUpperCase()
+  const fraction = Number.isInteger(amount) ? 0 : 2
+  const key = `${code}-${fraction}`
+  let format = moneyFormats.get(key)
+  if (!format) {
+    try {
+      format = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: code,
+        minimumFractionDigits: fraction,
+        maximumFractionDigits: fraction,
+      })
+    } catch {
+      return `${amount.toFixed(fraction)} ${code}`
+    }
+    moneyFormats.set(key, format)
+  }
+  return format.format(amount)
+}

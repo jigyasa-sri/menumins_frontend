@@ -62,6 +62,18 @@ export type ListLayoutProps<T> = {
   emptyDescription?: string
   /** Button shown in the empty state, e.g. the same "Add role" as the header. */
   emptyAction?: ReactNode
+  /**
+   * Adds a tick box to every row, e.g. for a bulk action. The caller keeps the ticked
+   * keys; the header box ticks or clears the rows on the current page.
+   */
+  selection?: ListSelection<T>
+}
+
+export type ListSelection<T> = {
+  selected: ReadonlySet<string | number>
+  onChange: (next: Set<string | number>) => void
+  /** Names the row for screen readers, e.g. the item's name. */
+  rowLabel: (row: T) => string
 }
 
 type SortState = { key: string; descending: boolean } | null
@@ -118,6 +130,7 @@ export function ListLayout<T>({
   emptyTitle = 'Nothing here yet',
   emptyDescription,
   emptyAction,
+  selection,
 }: ListLayoutProps<T>) {
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState<SortState>(null)
@@ -174,7 +187,28 @@ export function ListLayout<T>({
     setPage(1)
   }
 
-  const columnCount = columns.length + (rowActions ? 1 : 0)
+  const columnCount = columns.length + (rowActions ? 1 : 0) + (selection ? 1 : 0)
+
+  const pageKeys = visible.map(rowKey)
+  const tickedOnPage = selection
+    ? pageKeys.filter((key) => selection.selected.has(key)).length
+    : 0
+
+  function togglePage() {
+    if (!selection) return
+    const next = new Set(selection.selected)
+    if (tickedOnPage === pageKeys.length) pageKeys.forEach((key) => next.delete(key))
+    else pageKeys.forEach((key) => next.add(key))
+    selection.onChange(next)
+  }
+
+  function toggleRow(key: string | number) {
+    if (!selection) return
+    const next = new Set(selection.selected)
+    if (next.has(key)) next.delete(key)
+    else next.add(key)
+    selection.onChange(next)
+  }
   const showToolbar = Boolean(searchPlaceholder) || Boolean(filters) || Boolean(onRetry)
 
   return (
@@ -231,6 +265,24 @@ export function ListLayout<T>({
               <table className="w-full border-collapse text-[14px]">
                 <thead>
                   <tr className="border-b border-border bg-muted/50">
+                    {selection && (
+                      <th scope="col" className="w-[1%] py-2.5 pr-1 pl-4">
+                        <input
+                          type="checkbox"
+                          aria-label="Select all rows on this page"
+                          className="size-4 cursor-pointer accent-primary align-middle"
+                          disabled={isLoading || pageKeys.length === 0}
+                          checked={pageKeys.length > 0 && tickedOnPage === pageKeys.length}
+                          ref={(box) => {
+                            if (box) {
+                              box.indeterminate =
+                                tickedOnPage > 0 && tickedOnPage < pageKeys.length
+                            }
+                          }}
+                          onChange={togglePage}
+                        />
+                      </th>
+                    )}
                     {columns.map((column) => {
                       const isSorted = sort?.key === column.key
                       const SortIcon = !isSorted
@@ -300,8 +352,22 @@ export function ListLayout<T>({
                     : visible.map((row) => (
                         <tr
                           key={rowKey(row)}
-                          className="border-b border-border transition-colors last:border-0 hover:bg-muted/40"
+                          className={cn(
+                            'border-b border-border transition-colors last:border-0 hover:bg-muted/40',
+                            selection?.selected.has(rowKey(row)) && 'bg-muted/40',
+                          )}
                         >
+                          {selection && (
+                            <td className="py-2.5 pr-1 pl-4 align-middle">
+                              <input
+                                type="checkbox"
+                                aria-label={`Select ${selection.rowLabel(row)}`}
+                                className="size-4 cursor-pointer accent-primary align-middle"
+                                checked={selection.selected.has(rowKey(row))}
+                                onChange={() => toggleRow(rowKey(row))}
+                              />
+                            </td>
+                          )}
                           {columns.map((column) => (
                             <td
                               key={column.key}

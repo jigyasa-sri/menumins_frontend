@@ -22,7 +22,7 @@ import {
   BACK_TO_CATEGORIES,
   CATEGORIES_PATH,
 } from '@/pages/menu/categories/categories.routes'
-import { changedOrders, moveItem, sameOrder } from '@/pages/menu/categories/reorder'
+import { changedOrders, moveItem, sameOrder } from '@/pages/menu/reorder'
 
 const idOf = (category: MenuCategory) => category.category_id
 
