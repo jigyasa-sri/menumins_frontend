@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowUpDown, Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowUpDown, Eye, Pencil, Plus, Trash2, UtensilsCrossed } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   PICK_A_BRANCH,
@@ -24,6 +24,7 @@ import {
   categoryEditPath,
   categoryPath,
 } from '@/pages/menu/categories/categories.routes'
+import { itemsPath } from '@/pages/menu/items/items.routes'
 
 type StatusFilter = 'all' | 'active' | 'inactive'
 
@@ -35,6 +36,7 @@ const STATUS_OPTIONS: SelectItem<StatusFilter>[] = [
 
 export function CategoryListPage() {
   const { canView, can } = usePagePermission('MENU_CATEGORIES')
+  const { canView: canViewItems } = usePagePermission('MENU_ITEMS')
   const scope = useMenuScope()
   const { data, isPending, isFetching, error, refetch } = useCategories()
   const deleteCategory = useDeleteCategory()
@@ -185,6 +187,12 @@ export function CategoryListPage() {
                 label: 'View category',
                 icon: Eye,
                 to: categoryPath(category.category_id),
+              },
+              {
+                label: 'View items',
+                icon: UtensilsCrossed,
+                to: itemsPath(category.category_id),
+                hidden: !canViewItems,
               },
               {
                 label: 'Edit category',

@@ -77,10 +77,18 @@ export function useCategoryOptions() {
   })
 }
 
-/** A write can change the list, a detail and the pickers at once, so all of them go. */
+/**
+ * A write can change the list, a detail and the pickers at once, so all of them go;
+ * and the items, which show their category's name, status and order.
+ */
 function useInvalidateCategories() {
   const queryClient = useQueryClient()
-  return () => queryClient.invalidateQueries({ queryKey: categoryKeys.all })
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: categoryKeys.all }),
+      // Literal rather than itemKeys, which would import this file back
+      queryClient.invalidateQueries({ queryKey: ['menu-items'] }),
+    ])
 }
 
 /** Writes need the scope; the screens only offer them once there is one. */

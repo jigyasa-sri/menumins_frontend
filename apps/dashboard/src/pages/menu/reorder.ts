@@ -1,6 +1,6 @@
 /**
  * Moving rows of an ordered list and working out what to save, for the reorder
- * screens (categories now, items later). Kept apart from the screen so the rules
+ * screens of categories and items. Kept apart from the screen so the rules
  * can be read and tested on their own.
  */
 

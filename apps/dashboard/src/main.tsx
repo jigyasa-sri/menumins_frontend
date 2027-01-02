@@ -36,6 +36,12 @@ import { CategoryListPage } from './pages/menu/categories/CategoryListPage.tsx'
 import { CategoryReorderPage } from './pages/menu/categories/CategoryReorderPage.tsx'
 import { CategoryShowPage } from './pages/menu/categories/CategoryShowPage.tsx'
 import { CATEGORY_ROUTES } from './pages/menu/categories/categories.routes.ts'
+import { ItemCreatePage } from './pages/menu/items/ItemCreatePage.tsx'
+import { ItemEditPage } from './pages/menu/items/ItemEditPage.tsx'
+import { ItemListPage } from './pages/menu/items/ItemListPage.tsx'
+import { ItemReorderPage } from './pages/menu/items/ItemReorderPage.tsx'
+import { ItemShowPage } from './pages/menu/items/ItemShowPage.tsx'
+import { ITEM_ROUTES } from './pages/menu/items/items.routes.ts'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -80,6 +86,11 @@ createRoot(document.getElementById('root')!).render(
               <Route path={CATEGORY_ROUTES.reorder} element={<CategoryReorderPage />} />
               <Route path={CATEGORY_ROUTES.show} element={<CategoryShowPage />} />
               <Route path={CATEGORY_ROUTES.edit} element={<CategoryEditPage />} />
+              <Route path={ITEM_ROUTES.list} element={<ItemListPage />} />
+              <Route path={ITEM_ROUTES.create} element={<ItemCreatePage />} />
+              <Route path={ITEM_ROUTES.reorder} element={<ItemReorderPage />} />
+              <Route path={ITEM_ROUTES.show} element={<ItemShowPage />} />
+              <Route path={ITEM_ROUTES.edit} element={<ItemEditPage />} />
 
               {/* Pages from the sidebar that have no screen of their own yet */}
               <Route path="*" element={<NotBuiltPage />} />
